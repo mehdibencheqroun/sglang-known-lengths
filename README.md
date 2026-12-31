@@ -41,7 +41,7 @@ SGLang 1.0.1 charges a running answer of known length in full, up to 4,096 token
 
 [Pull request 56979](https://github.com/sgl-project/sglang/pull/56979), which is in 1.0.1, stopped using the full charge to decide whether the next request fits. It projects when each running answer will end. But right after a request gets in, `budget_state()` still checks the full charge, finds it over the free memory, and marks the batch as full until a running request finishes. So under load about one request gets in for each one that finishes, while memory stays free.
 
-In the repeat, the queue closed for lack of memory 297 times, **every time right after letting a request in**. While it was closed, 38% of the memory was free (median), and SGLang's own projection, recomputed by `why.py`, always had room for the next request.
+In the repeat, the queue closed for lack of memory 297 times, **every time right after letting a request in**. While it was closed, 38% of the memory was free or evictable (median), and SGLang's own projection, recomputed by `why.py`, always had room for the next request.
 
 Half-processed prompts also blocked the queue (eight times for over 5 s, 240 s in total in the repeat), because the same full charge decides whether they may go on. [Issue 58954](https://github.com/sgl-project/sglang/issues/58954) reports the same parking; there it ends with another request aborted for lack of memory.
 
@@ -67,7 +67,7 @@ That known lengths can distort waits isn't our idea: see [SGLang issue 52821](ht
 
 - One model (Qwen3-8B), one type of GPU, one traffic mix, one sequence of requests. The hidden run was done once, the known one twice.
 - We picked this sequence because a simulation predicted long waits. It doesn't show how often they happen.
-- The runs were done on different rented A40 servers. At the same batch size and memory use, their decode steps took the same time (within 0.2%).
+- The runs were done on separately rented A40 servers. At the same batch size and memory use, their decode steps took the same time (within 0.2%).
 - On another GPU the load is different, so the waits will be too.
 
 ## Data
