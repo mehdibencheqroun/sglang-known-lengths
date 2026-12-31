@@ -1,0 +1,4 @@
+mine/
+server.log
+*.pkl
+__pycache__/
